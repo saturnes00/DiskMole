@@ -7,6 +7,7 @@ import os
 import sys
 
 MAC = sys.platform == "darwin"
+WINDOWS = sys.platform.startswith("win")
 # Sur Mac, /Users & co existent deux fois (sous / et sous /System/Volumes/Data) : on saute les doublons.
 SAUTES_MAC = {"/System/Volumes", "/Volumes", "/dev", "/private/var/vm"}
 
@@ -48,10 +49,12 @@ def scanner(racine, progres=None, arret=None):
             for e in it:
                 try:
                     st = e.stat(follow_symlinks=False)
-                    dossier = e.is_dir(follow_symlinks=False)
+                    # une jonction Windows (« Application Data »…) se suit comme un lien : on ne la suit pas
+                    dossier = e.is_dir(follow_symlinks=False) and not (WINDOWS and getattr(e, "is_junction", bool)())
                 except OSError:
                     continue
-                autre_disque = not MAC and st.st_dev != disque
+                # Windows : scandir laisse st_dev à 0, et un lecteur = une lettre, donc rien à vérifier
+                autre_disque = not MAC and not WINDOWS and st.st_dev != disque
                 if dossier and not autre_disque and not (MAC and e.path in SAUTES_MAC):
                     f = Noeud(e.name, n, 0, [])
                     pile.append((f, e.path))
