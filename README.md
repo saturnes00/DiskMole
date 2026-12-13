@@ -1,7 +1,7 @@
 # DiskMole
 
-Voir ce qui prend de la place sur ton disque, et faire le ménage. Une appli de la gamme
-🌲 Forest Utilities, pour **macOS, Windows et Linux**.
+Bon on va pas se mentir celle la est en grande partie Vibe Codée mais si je suis repassé derrière.
+Je suis très ouvert a des corrections etc vraiment.
 
 > **Bêta 0.1** : ça marche, mais c'est jeune. Rien n'est jamais supprimé pour de bon : tout
 > part à la corbeille du système et se récupère tant qu'elle n'est pas vidée.
@@ -24,16 +24,6 @@ Voir ce qui prend de la place sur ton disque, et faire le ménage. Une appli de 
   ce qui part. Les dossiers qui contiennent des **sauvegardes** ne sont jamais cochés d'office.
   Pour un jeu Steam, un bouton lance la vraie désinstallation de Steam ; sous Windows, le
   désinstalleur officiel du programme. Aussi au clic droit sur n'importe quel dossier.
-
-![Le nettoyage approfondi](docs/nettoyage.png)
-
-| Système | Où DiskMole cherche les restes d'une appli |
-|---|---|
-| macOS | `~/Library/` : Application Support, Caches, Preferences, Containers, Group Containers, Logs, Saved Application State, HTTPStorages, WebKit, Cookies, LaunchAgents ; `~/Documents` |
-| Windows | `%APPDATA%`, `%LOCALAPPDATA%`, `%PROGRAMDATA%`, Documents, Documents\My Games, Saved Games |
-| Linux | `~/.config`, `~/.local/share`, `~/.cache`, `~/.var/app` (Flatpak), `~/Documents`, `~` |
-
-## Installer
 
 **macOS** : télécharge le `.dmg` dans les [Releases](../../releases), glisse DiskMole dans
 Applications. L'appli n'est pas signée par Apple : au premier lancement, Réglages Système >
