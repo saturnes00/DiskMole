@@ -40,6 +40,12 @@ Applications. L'appli n'est pas signée par Apple : au premier lancement, Régla
 Confidentialité et sécurité > « Ouvrir quand même ».
 Pour voir aussi Mail, Photos & co, donne-lui l'**accès complet au disque** (même endroit).
 
+**Windows** : télécharge `DiskMole-…-windows.exe` dans les [Releases](../../releases) et
+double-clique dessus, rien à installer. L'exe n'est pas signé : si Windows affiche « Windows a
+protégé votre ordinateur », clique sur « Informations complémentaires » puis « Exécuter quand même ».
+L'exe est fabriqué par GitHub sur un vrai Windows (`.github/workflows/windows.yml`), à chaque
+release publiée.
+
 **Depuis le code** (les trois systèmes, Python 3.10 ou plus) :
 
 ```sh
@@ -70,8 +76,9 @@ DISKMOLE_TEST=/usr DISKMOLE_CAPTURES=. QT_QPA_PLATFORM=offscreen python3 app.py 
 
 ## Pas encore testé
 
-- Windows et Linux pour de vrai (le code est prévu pour, mais n'a tourné que sur macOS).
-- Le désinstalleur officiel sous Windows.
+- Linux pour de vrai (le code est prévu pour).
+- Windows : l'analyse, le nettoyage et l'interface sont testés automatiquement à chaque
+  fabrication de l'exe, mais pas encore à la main. Le désinstalleur officiel non plus.
 
 ## Licence
 

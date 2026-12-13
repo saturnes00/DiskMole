@@ -104,7 +104,10 @@ if __name__ == "__main__":
         for nom, taille in (("a/gros.bin", 300_000), ("a/b/petit.txt", 10), ("seul.txt", 50_000)):
             with open(os.path.join(d, nom), "wb") as f:
                 f.write(os.urandom(taille))
-        os.symlink(d, os.path.join(d, "boucle"))  # un lien vers soi ne doit pas faire tourner en rond
+        try:
+            os.symlink(d, os.path.join(d, "boucle"))  # un lien vers soi ne doit pas faire tourner en rond
+        except OSError:
+            pass  # Windows sans le droit de créer des liens : on teste sans
         r = scanner(d)
         a = r.enfants[0]
         assert a.nom == "a" and a.enfants[0].nom == "gros.bin", [e.nom for e in r.enfants]
