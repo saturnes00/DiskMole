@@ -1,6 +1,3 @@
-# Fabrique DiskMole.exe sur un vrai Windows, chez GitHub.
-# Se lance tout seul quand une release est publiée (l'exe y est ajouté),
-# ou à la main : onglet Actions > Windows > Run workflow (l'exe va dans la release la plus récente).
 name: Windows
 
 on:
