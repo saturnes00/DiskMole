@@ -25,6 +25,16 @@ Je suis très ouvert a des corrections etc vraiment.
   Pour un jeu Steam, un bouton lance la vraie désinstallation de Steam ; sous Windows, le
   désinstalleur officiel du programme. Aussi au clic droit sur n'importe quel dossier.
 
+![Le nettoyage approfondi](docs/nettoyage.png)
+
+| Système | Où DiskMole cherche les restes d'une appli |
+|---|---|
+| macOS | `~/Library/` : Application Support, Caches, Preferences, Containers, Group Containers, Logs, Saved Application State, HTTPStorages, WebKit, Cookies, LaunchAgents ; `~/Documents` |
+| Windows | `%APPDATA%`, `%LOCALAPPDATA%`, `%PROGRAMDATA%`, Documents, Documents\My Games, Saved Games |
+| Linux | `~/.config`, `~/.local/share`, `~/.cache`, `~/.var/app` (Flatpak), `~/Documents`, `~` |
+
+## Installer
+
 **macOS** : télécharge le `.dmg` dans les [Releases](../../releases), glisse DiskMole dans
 Applications. L'appli n'est pas signée par Apple : au premier lancement, Réglages Système >
 Confidentialité et sécurité > « Ouvrir quand même ».

@@ -53,9 +53,13 @@ def cible(chemin):
 
 
 def est_appli(chemin):
-    """Vrai si ça ressemble à une appli installée : on propose alors le nettoyage tout seul."""
+    """Vrai si chemin EST une appli installée (pas un fichier rangé dedans) : on propose alors
+    le nettoyage tout seul. Jeter un log d'un jeu ne doit pas proposer de jeter le jeu entier."""
     p, steam = cible(chemin)
-    return steam is not None or p.suffix == ".app" or "Program Files" in p.parts or p.parent == Path("/opt")
+    if p != Path(chemin):
+        return False
+    return (steam is not None or p.suffix == ".app" or p.parent == Path("/opt")
+            or p.parent.name in ("Program Files", "Program Files (x86)"))
 
 
 def steam(dossier_steam, nom):
@@ -153,6 +157,7 @@ def chercher(chemin, ou=None):
     sauf s'il y a l'air d'avoir des sauvegardes dedans. Un nom seulement proche reste décoché.
     """
     p, dossier_steam = cible(chemin)
+    appli = est_appli(str(p))  # un dossier quelconque (clic droit) : on montre, on ne coche rien d'office
     noms, ids = identite(p)
     restes = [{"chemin": str(p), "coche": True, "note": "l'appli elle-même"}]
     appid = None
@@ -175,7 +180,7 @@ def chercher(chemin, ou=None):
             garde = e.is_dir(follow_symlinks=False) and sauvegardes(e.path)
             note = ("contient sans doute tes sauvegardes" if garde
                     else "nom proche, à vérifier" if faible else lieu.name)
-            restes.append({"chemin": e.path, "coche": fort and not garde, "note": note})
+            restes.append({"chemin": e.path, "coche": appli and fort and not garde, "note": note})
             deja.add(e.path)
     for r in restes:
         r["taille"] = taille(r["chemin"])
@@ -209,5 +214,11 @@ if __name__ == "__main__":
         assert not par_nom["Truck Game"]["coche"], "des sauvegardes : jamais cochées d'office"
         assert not par_nom["TruckGameModTools"]["coche"], "nom seulement proche : décoché"
         assert "Truck" not in par_nom, "un nom trop court ne doit pas ratisser large"
-        assert est_appli(str(jeu / "x")) and not est_appli(str(support))
+        assert est_appli(str(jeu)) and not est_appli(str(support))
+        assert not est_appli(str(jeu / "Truck Game.app" / "Contents")), "un fichier du jeu n'est pas le jeu"
+        assert not est_appli(str(d / "Program Files" / "Jeu" / "logs")) and est_appli(str(d / "Program Files" / "Jeu"))
+        (d / "Code").mkdir()
+        (support / "Code").mkdir()
+        r = chercher(str(d / "Code"), ou=[support])
+        assert [x["coche"] for x in r["restes"]] == [True, False], "dossier quelconque : restes décochés"
     print("nettoyage.py : auto-test ok")

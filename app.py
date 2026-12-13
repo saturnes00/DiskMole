@@ -75,7 +75,7 @@ def reveler(chemin):
     if t.MAC:
         subprocess.Popen(["open", "-R", chemin])
     elif t.WINDOWS:
-        subprocess.Popen(["explorer", f"/select,{chemin}"])
+        subprocess.Popen(f'explorer /select,"{chemin}"')  # en liste, Python mettrait de mauvais guillemets
     else:
         QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.dirname(chemin)))
 
@@ -96,6 +96,7 @@ class Fouille(QObject):
     """L'analyse dans un fil à part, pour que la fenêtre reste vivante."""
     progres = Signal(int, str)
     fini = Signal(object)
+    erreur = Signal(str)
 
     def __init__(self):
         super().__init__()
@@ -107,7 +108,12 @@ class Fouille(QObject):
         self.en_cours = True
 
         def travail():
-            r = scan.scanner(racine, self.progres.emit, lambda: arret[0])
+            try:
+                r = scan.scanner(racine, self.progres.emit, lambda: arret[0])
+            except OSError as e:  # dossier disparu, débranché, interdit : on le dit au lieu de creuser à l'infini
+                if not arret[0]:
+                    self.erreur.emit(e.strerror or str(e))
+                return
             if not arret[0]:
                 self.fini.emit(r)
         threading.Thread(target=travail, daemon=True).start()
@@ -321,6 +327,7 @@ class Fenetre(QMainWindow):
         self.fouille = Fouille()
         self.fouille.progres.connect(self._progres)
         self.fouille.fini.connect(self._fini)
+        self.fouille.erreur.connect(self._echec)
         self._construire()
         self._raccourcis()
         self._lieux()
@@ -522,6 +529,11 @@ class Fenetre(QMainWindow):
         self.racine = racine
         self.aller(racine)
         self._stockage()
+
+    def _echec(self, message):
+        self.fouille.en_cours = False
+        self._bouton_analyse(False)
+        self.anneau.attendre(f"Impossible de creuser ici : {message}", False)
 
     def aller(self, n):
         if n is None:
